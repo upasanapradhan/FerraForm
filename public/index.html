@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FerraForm control</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --panel: rgba(255, 253, 248, 0.92);
+      --panel-strong: #fffdf8;
+      --line: rgba(81, 61, 34, 0.14);
+      --text: #2f2a24;
+      --muted: #7d7366;
+      --green: #6aa11d;
+      --amber: #b97a18;
+      --red: #c44646;
+      --shadow: 0 18px 50px rgba(66, 47, 20, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(214, 186, 140, 0.24), transparent 32%),
+        radial-gradient(circle at bottom right, rgba(198, 220, 171, 0.18), transparent 30%),
+        linear-gradient(180deg, #f7f3ec 0%, #f3ede4 100%);
+    }
+
+    .shell {
+      height: 100%;
+      padding: 14px;
+    }
+
+    .app {
+      height: 100%;
+      display: grid;
+      grid-template-rows: 54px 1fr;
+      border: 1px solid rgba(90, 70, 40, 0.12);
+      border-radius: 18px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.35);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      background: rgba(255, 255, 255, 0.75);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.5);
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .tab {
+      border: 0;
+      background: transparent;
+      padding: 9px 18px;
+      font-size: 15px;
+      border-radius: 11px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: linear-gradient(180deg, #fffefb 0%, #f2eee6 100%);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .connection {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(106, 161, 29, 0.12);
+    }
+
+    .dot.amber { background: var(--amber); box-shadow: 0 0 0 4px rgba(185, 122, 24, 0.12); }
+    .dot.red { background: var(--red); box-shadow: 0 0 0 4px rgba(196, 70, 70, 0.12); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr) 218px;
+      min-height: 0;
+    }
+
+    .sidebar, .rightbar {
+      background: rgba(255, 255, 255, 0.53);
+      border-right: 1px solid var(--line);
+      min-height: 0;
+      overflow: auto;
+    }
+
+    .rightbar {
+      border-right: 0;
+      border-left: 1px solid var(--line);
+    }
+
+    .panel {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+
+    .behavior-card {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.74);
+      border-radius: 14px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+      cursor: pointer;
+    }
+
+    .behavior-card.active {
+      border-color: rgba(106, 161, 29, 0.34);
+      background: linear-gradient(180deg, #fffdf8 0%, #f6f3ea 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .behavior-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: #4f6b25;
+      background: rgba(106, 161, 29, 0.14);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .behavior-icon.orange { color: #9b6116; background: rgba(185, 122, 24, 0.14); }
+    .behavior-icon.blue { color: #3c6fb1; background: rgba(74, 132, 212, 0.15); }
+    .behavior-icon.coral { color: #c05a39; background: rgba(204, 103, 73, 0.14); }
+    .behavior-icon.pink { color: #b25672; background: rgba(204, 107, 145, 0.13); }
+
+    .behavior-name {
+      font-size: 15px;
+      font-weight: 650;
+      line-height: 1.15;
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .chip.green { background: rgba(106, 161, 29, 0.12); color: #5d8623; }
+    .chip.orange { background: rgba(185, 122, 24, 0.12); color: #a56c19; }
+    .chip.blue { background: rgba(74, 132, 212, 0.13); color: #3d6cae; }
+    .chip.coral { background: rgba(204, 103, 73, 0.12); color: #bd5e3b; }
+    .chip.pink { background: rgba(204, 107, 145, 0.12); color: #a94f75; }
+
+    .slider-wrap {
+      display: grid;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .speed-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #8d7c53;
+    }
+
+    .button, .button-secondary {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #fffefb 0%, #f0eadf 100%);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .button-secondary {
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .canvas-shell {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 0;
+      padding: 14px 16px 10px;
+    }
+
+    .mode-title {
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      text-transform: uppercase;
+      padding: 8px 6px 12px;
+    }
+
+    .stage {
+      position: relative;
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, rgba(255,255,255,0.48), rgba(255,255,255,0.2));
+      border-radius: 18px;
+      border: 1px solid rgba(115, 97, 65, 0.14);
+      overflow: hidden;
+    }
+
+    .work-area {
+      width: min(100%, 430px);
+      aspect-ratio: 318 / 424;
+      display: grid;
+      place-items: center;
+      position: relative;
+      border-radius: 16px;
+      background:
+        linear-gradient(90deg, rgba(125, 108, 83, 0.03) 1px, transparent 1px),
+        linear-gradient(rgba(125, 108, 83, 0.03) 1px, transparent 1px),
+        linear-gradient(180deg, #faf7f1 0%, #f2ede4 100%);
+      background-size: 28px 28px, 28px 28px, auto;
+      box-shadow: inset 0 0 0 1px rgba(105, 88, 61, 0.08);
+    }
+
+    .work-area::before {
+      content: '';
+      position: absolute;
+      inset: 12% 8%;
+      border: 1px solid rgba(107, 95, 72, 0.11);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .work-label {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(120, 110, 98, 0.26);
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      pointer-events: none;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      cursor: crosshair;
+      touch-action: none;
+      position: relative;
+      z-index: 1;
+    }
+
+    .coordinates {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 4px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .camera-box {
+      height: 90px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(240,236,228,0.9));
+    }
+
+    .placeholder {
+      display: grid;
+      place-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .status-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .status-value {
+      color: #4c6d25;
+    }
+
+    .status-value.error { color: var(--red); }
+    .status-value.moving { color: var(--amber); }
+    .status-value.disconnected { color: var(--red); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.74);
+      margin-top: 8px;
+    }
+
+    .instruction {
+      min-height: 210px;
+      line-height: 1.45;
+      font-size: 15px;
+      white-space: pre-wrap;
+    }
+
+    .sequence-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+      max-height: 260px;
+      overflow: auto;
+    }
+
+    .sequence-step {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .sequence-step.active {
+      border-color: rgba(106, 161, 29, 0.34);
+      background: rgba(248, 251, 242, 0.96);
+    }
+
+    .footer-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .demo-controls {
+      display: none;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .demo-controls.visible {
+      display: flex;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 180px minmax(0, 1fr); }
+      .rightbar { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
+    }
+
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar, .rightbar { border: 0; border-top: 1px solid var(--line); }
+      .canvas-shell { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">FerraForm control</div>
+        <div class="tabs" role="tablist" aria-label="Modes">
+          <button class="tab active" data-tab="live">Live</button>
+          <button class="tab" data-tab="demos">Demos</button>
+          <button class="tab" data-tab="sequence">Sequence</button>
+        </div>
+        <div class="connection"><span id="connection-dot" class="dot red"></span><span id="connection-label">disconnected</span></div>
+      </header>
+
+      <div class="layout">
+        <aside class="sidebar panel">
+          <div>
+            <div class="section-title">Behavior</div>
+            <div id="behavior-list" style="display:grid;gap:10px;margin-top:10px;">
+              <div class="behavior-card active" data-behavior="gm">
+                <div class="behavior-icon">↗</div>
+                <div>
+                  <div class="behavior-name">Guided Movement</div>
+                  <div class="chips"><span class="chip green">lead</span></div>
+                </div>
+              </div>
+              <div class="behavior-card" data-behavior="gs">
+                <div class="behavior-icon orange">•</div>
+                <div>
+                  <div class="behavior-name">Gathering &amp; Separation</div>
+                  <div class="chips"><span class="chip orange">cluster</span><span class="chip blue">pull</span></div>
+                </div>
+              </div>
+              <div class="behavior-card" data-behavior="ap">
+                <div class="behavior-icon blue">◫</div>
+                <div>
+                  <div class="behavior-name">Alignment &amp; Pattern</div>
+                  <div class="chips"><span class="chip orange">cluster</span><span class="chip blue">pull</span></div>
+                </div>
+              </div>
+              <div class="behavior-card" data-behavior="dr">
+                <div class="behavior-icon coral">→</div>
+                <div>
+                  <div class="behavior-name">Displacement &amp; Rearrangement</div>
+                  <div class="chips"><span class="chip green">lead</span><span class="chip coral">carry</span></div>
+                </div>
+              </div>
+              <div class="behavior-card" data-behavior="cd">
+                <div class="behavior-icon pink">○</div>
+                <div>
+                  <div class="behavior-name">Carrying &amp; Deposition</div>
+                  <div class="chips"><span class="chip coral">carry</span><span class="chip blue">pull</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slider-wrap">
+            <div class="section-title">Speed</div>
+            <div class="speed-row"><span>Magnet</span><span id="speed-value">3</span></div>
+            <input id="speed-slider" type="range" min="1" max="5" step="1" value="3" />
+            <button class="button" id="add-to-sequence">+ add to sequence</button>
+          </div>
+        </aside>
+
+        <main class="canvas-shell">
+          <div class="mode-title" id="mode-title">Live — guided movement</div>
+          <div class="stage">
+            <div class="work-area" id="work-area">
+              <div class="work-label">plate boundary</div>
+              <canvas id="draw-canvas" width="318" height="424"></canvas>
+            </div>
+          </div>
+          <div class="coordinates"><span id="coords">x: -   y: -</span><span id="mode-hint">draw on the plate to stream live points</span></div>
+          <div id="demo-controls" class="demo-controls">
+            <button class="button" id="demo-run">run demo</button>
+            <button class="button-secondary" id="demo-stop">stop</button>
+          </div>
+          <div id="sequence-panel" class="card hidden" style="margin-top:12px;">
+            <div class="footer-row">
+              <div class="section-title">Sequence</div>
+              <div class="footer-actions">
+                <button class="button-secondary" id="sequence-run">run sequence</button>
+                <button class="button-secondary" id="sequence-export">export</button>
+                <button class="button-secondary" id="sequence-import">import</button>
+                <button class="button-secondary" id="sequence-clear">clear</button>
+                <input id="sequence-file" type="file" accept="application/json" class="hidden" />
+              </div>
+            </div>
+            <div id="sequence-name" style="margin-top:8px;font-weight:650;">untitled</div>
+            <div id="sequence-list" class="sequence-list"></div>
+          </div>
+        </main>
+
+        <aside class="rightbar panel">
+          <div>
+            <div class="section-title">Camera</div>
+            <div class="card camera-box" style="margin-top:10px;">
+              <img id="cam-feed" src="http://localhost:8080/feed" style="width:100%;height:100%;object-fit:cover;border-radius:4px;display:none;" onload="window.__showCameraFeed()" onerror="window.__hideCameraFeed()" />
+              <div id="cam-placeholder" class="placeholder">
+                <div style="font-size:28px;line-height:1;">◻</div>
+                <div>not connected</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-title">Status</div>
+            <div class="card status-list">
+              <div class="status-row"><span>plotter</span><span id="plotter-status" class="status-value">ready</span></div>
+              <div class="status-row"><span>camera</span><span id="camera-status" class="status-value">–</span></div>
+              <div class="status-row"><span>magnet</span><span id="magnet-status" class="status-value">home</span></div>
+            </div>
+            <div class="status-pill"><span id="status-dot" class="dot"></span><span id="resolves-text">primary</span><span id="resolves-chip" class="chip green" style="margin-left:auto;">lead</span></div>
+          </div>
+
+          <div>
+            <div class="section-title">Instruction</div>
+            <div class="card instruction" id="instruction-box">Draw a path. The magnet steers pieces along it.</div>
+          </div>
+
+          <button class="button" id="clear-canvas">clear canvas</button>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('draw-canvas');
+    const ctx = canvas.getContext('2d');
+    const connectionDot = document.getElementById('connection-dot');
+    const connectionLabel = document.getElementById('connection-label');
+    const plotterStatus = document.getElementById('plotter-status');
+    const magnetStatus = document.getElementById('magnet-status');
+    const statusDot = document.getElementById('status-dot');
+    const coords = document.getElementById('coords');
+    const instructionBox = document.getElementById('instruction-box');
+    const modeTitle = document.getElementById('mode-title');
+    const modeHint = document.getElementById('mode-hint');
+    const sequencePanel = document.getElementById('sequence-panel');
+    const demoControls = document.getElementById('demo-controls');
+    const sequenceList = document.getElementById('sequence-list');
+    const sequenceFile = document.getElementById('sequence-file');
+    const sequenceName = document.getElementById('sequence-name');
+    const resolvesChip = document.getElementById('resolves-chip');
+    const camFeed = document.getElementById('cam-feed');
+    const camPlaceholder = document.getElementById('cam-placeholder');
+    const speedSlider = document.getElementById('speed-slider');
+    const speedValue = document.getElementById('speed-value');
+
+    const demoPathArray = [
+      [36, 346],
+      [78, 316],
+      [120, 270],
+      [166, 238],
+      [214, 208],
+      [266, 170]
+    ];
+
+    const sequence = {
+      version: 1,
+      name: 'untitled',
+      steps: []
+    };
+
+    let currentTab = 'live';
+    let currentBehavior = 'gm';
+    let socket = null;
+    let reconnectTimer = null;
+    let drawing = false;
+    let lastPointerPoint = null;
+    let lastSendAt = 0;
+    let currentSpeed = 3;
+    let activeSequenceRun = null;
+
+    const behaviorMeta = {
+      gm: {
+        title: 'Live — guided movement',
+        instruction: 'Draw a path. The magnet steers pieces along it.',
+        resolves: 'primary',
+        chip: 'lead'
+      },
+      gs: {
+        title: 'Demos — gathering & separation',
+        instruction: 'Run a preset demo path to observe cluster formation and release.',
+        resolves: 'cluster',
+        chip: 'pull'
+      },
+      ap: {
+        title: 'Sequence — alignment & pattern',
+        instruction: 'Build a sequence, import a JSON file, or run the current steps in order.',
+        resolves: 'primary',
+        chip: 'pull'
+      },
+      dr: {
+        title: 'Live — displacement & rearrangement',
+        instruction: 'Use live drag to shift pieces into a new arrangement.',
+        resolves: 'carry',
+        chip: 'carry'
+      },
+      cd: {
+        title: 'Demos — carrying & deposition',
+        instruction: 'Carry a cluster to a target and release it there.',
+        resolves: 'carry',
+        chip: 'pull'
+      }
+    };
+
+    function canvasPointFromEvent(event) {
+      const rect = canvas.getBoundingClientRect();
+      const x = (event.clientX - rect.left) * (canvas.width / rect.width);
+      const y = (event.clientY - rect.top) * (canvas.height / rect.height);
+      return {
+        x: Math.max(0, Math.min(canvas.width, x)),
+        y: Math.max(0, Math.min(canvas.height, y))
+      };
+    }
+
+    function drawPath(points, color = '#7d5f2c') {
+      if (!points.length) {
+        return;
+      }
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(points[0][0], points[0][1]);
+      for (let index = 1; index < points.length; index += 1) {
+        ctx.lineTo(points[index][0], points[index][1]);
+      }
+      ctx.stroke();
+    }
+
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      redrawStoredPaths();
+    }
+
+    const storedPaths = [];
+    function redrawStoredPaths() {
+      for (const item of storedPaths) {
+        drawPath(item.points, item.color);
+      }
+    }
+
+    function drawCurrentPreview(points) {
+      clearCanvas();
+      redrawStoredPaths();
+      drawPath(points, 'rgba(125, 95, 44, 0.45)');
+    }
+
+    function wsSend(message) {
+      if (!socket || socket.readyState !== WebSocket.OPEN) {
+        return;
+      }
+      socket.send(JSON.stringify(message));
+    }
+
+    function updateConnection(connected) {
+      connectionDot.classList.remove('amber', 'red');
+      connectionLabel.textContent = connected ? 'plotter connected' : 'disconnected';
+      if (!connected) {
+        connectionDot.classList.add('red');
+      }
+    }
+
+    function updatePlotterStatus(state) {
+      plotterStatus.textContent = state;
+      plotterStatus.className = 'status-value';
+      statusDot.classList.remove('amber', 'red');
+      if (state === 'moving') {
+        plotterStatus.classList.add('moving');
+        statusDot.classList.add('amber');
+      } else if (state === 'error' || state === 'disconnected') {
+        plotterStatus.classList.add('error');
+        statusDot.classList.add('red');
+      } else {
+        statusDot.classList.remove('amber', 'red');
+      }
+    }
+
+    function updateMagnetStatus(value) {
+      if (value && typeof value.x === 'number' && typeof value.y === 'number') {
+        magnetStatus.textContent = `${value.x.toFixed(1)}, ${value.y.toFixed(1)}`;
+      } else {
+        magnetStatus.textContent = 'home';
+      }
+    }
+
+    function showCameraFeed() {
+      camFeed.style.display = 'block';
+      camPlaceholder.style.display = 'none';
+      document.getElementById('camera-status').textContent = 'live';
+    }
+
+    function hideCameraFeed() {
+      camFeed.style.display = 'none';
+      camPlaceholder.style.display = 'grid';
+      document.getElementById('camera-status').textContent = 'offline';
+    }
+
+    window.__showCameraFeed = showCameraFeed;
+    window.__hideCameraFeed = hideCameraFeed;
+
+    function applyMode(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach((button) => button.classList.toggle('active', button.dataset.tab === tab));
+      sequencePanel.classList.toggle('hidden', tab !== 'sequence');
+      demoControls.classList.toggle('visible', tab === 'demos');
+
+      if (tab === 'live') {
+        modeTitle.textContent = 'Live — guided movement';
+        modeHint.textContent = 'draw on the plate to stream live points';
+        instructionBox.textContent = behaviorMeta[currentBehavior].instruction;
+      } else if (tab === 'demos') {
+        modeTitle.textContent = 'Demos — runPath playback';
+        modeHint.textContent = 'run a prebuilt path or stop the current motion';
+        instructionBox.textContent = 'Press run to send the demo path as a runPath message. Press stop to clear the queue.';
+      } else {
+        modeTitle.textContent = 'Sequence — queued steps';
+        modeHint.textContent = 'import, export, and run the active sequence';
+        instructionBox.textContent = 'Sequence mode pushes each active step to the server as a runPath message, then homes when finished.';
+        renderSequenceList();
+      }
+    }
+
+    function applyBehavior(behavior) {
+      currentBehavior = behavior;
+      document.querySelectorAll('.behavior-card').forEach((card) => card.classList.toggle('active', card.dataset.behavior === behavior));
+      const meta = behaviorMeta[behavior];
+      if (meta) {
+        instructionBox.textContent = meta.instruction;
+        document.getElementById('resolves-text').textContent = meta.resolves;
+        resolvesChip.textContent = meta.chip;
+        sequenceName.textContent = sequence.name || 'untitled';
+        if (currentTab === 'live') {
+          modeTitle.textContent = meta.title;
+          modeHint.textContent = 'draw on the plate to stream live points';
+        }
+      }
+    }
+
+    function renderSequenceList() {
+      sequenceName.textContent = sequence.name || 'untitled';
+      sequenceList.innerHTML = '';
+      if (!sequence.steps.length) {
+        const empty = document.createElement('div');
+        empty.className = 'sequence-step';
+        empty.textContent = 'No steps yet. Add the current behavior to start building a sequence.';
+        sequenceList.appendChild(empty);
+        return;
+      }
+
+      sequence.steps.forEach((step, index) => {
+        const item = document.createElement('div');
+        item.className = 'sequence-step';
+        item.innerHTML = `<strong>${index + 1}. ${step.label}</strong><div style="margin-top:4px;color:var(--muted);">${step.instruction || ''}</div>`;
+        sequenceList.appendChild(item);
+      });
+    }
+
+    function addCurrentStepToSequence() {
+      const behaviorLabels = {
+        gm: 'Guided Movement',
+        gs: 'Gathering & Separation',
+        ap: 'Alignment & Pattern',
+        dr: 'Displacement & Rearrangement',
+        cd: 'Carrying & Deposition'
+      };
+
+      sequence.steps.push({
+        behavior: currentBehavior,
+        label: behaviorLabels[currentBehavior] || 'Step',
+        instruction: behaviorMeta[currentBehavior].instruction,
+        path: demoPathArray.map(([x, y]) => ({ x, y })),
+        zone: null,
+        carryS: null,
+        speed: currentSpeed
+      });
+      renderSequenceList();
+    }
+
+    function downloadSequence() {
+      const blob = new Blob([JSON.stringify(sequence, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'sequence.json';
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importSequence(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          sequence.version = parsed.version || 1;
+          sequence.name = parsed.name || 'untitled';
+          sequence.steps = Array.isArray(parsed.steps) ? parsed.steps : [];
+          renderSequenceList();
+        } catch (error) {
+          alert('Invalid sequence JSON');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function runSequence() {
+      if (activeSequenceRun) {
+        return;
+      }
+      const steps = sequence.steps.slice();
+      if (!steps.length) {
+        return;
+      }
+      activeSequenceRun = { cancelled: false };
+      for (let index = 0; index < steps.length; index += 1) {
+        if (activeSequenceRun.cancelled) {
+          break;
+        }
+        document.querySelectorAll('.sequence-step').forEach((item, stepIndex) => item.classList.toggle('active', stepIndex === index));
+        const step = steps[index];
+        const points = Array.isArray(step.path) ? step.path.map((point) => [point.x, point.y]) : [];
+        const center = step.zone && step.zone.center ? [step.zone.center.x, step.zone.center.y] : null;
+        const runPoints = points.length ? points : (center ? [center] : []);
+        if (runPoints.length) {
+          wsSend({ type: 'runPath', points: runPoints, speed: step.speed || currentSpeed });
+        }
+        const waitMs = Math.max(700, runPoints.length * 80);
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+      }
+      wsSend({ type: 'home' });
+      activeSequenceRun = null;
+      renderSequenceList();
+    }
+
+    function runDemo() {
+      wsSend({ type: 'runPath', points: demoPathArray, speed: 3 });
+    }
+
+    function stopSequence() {
+      if (activeSequenceRun) {
+        activeSequenceRun.cancelled = true;
+      }
+      wsSend({ type: 'stop' });
+    }
+
+    function connect() {
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+
+      socket = new WebSocket('ws://localhost:3000/ws');
+      socket.addEventListener('open', () => {
+        updateConnection(true);
+        wsSend({ type: 'status' });
+      });
+      socket.addEventListener('message', (event) => {
+        let message;
+        try {
+          message = JSON.parse(event.data);
+        } catch (error) {
+          return;
+        }
+
+        if (message.type === 'status') {
+          updatePlotterStatus(message.plotter || 'ready');
+          updateMagnetStatus(message.magnet);
+          if (message.plotter === 'disconnected') {
+            updateConnection(false);
+          }
+        }
+      });
+      socket.addEventListener('close', () => {
+        updateConnection(false);
+        reconnectTimer = setTimeout(connect, 3000);
+      });
+      socket.addEventListener('error', () => {
+        updateConnection(false);
+      });
+    }
+
+    function pointerMoveHandler(event) {
+      const point = canvasPointFromEvent(event);
+      coords.textContent = `x: ${point.x.toFixed(0)}   y: ${point.y.toFixed(0)}`;
+      if (currentTab !== 'live' || !drawing) {
+        return;
+      }
+      const now = Date.now();
+      if (now - lastSendAt < 30) {
+        return;
+      }
+      lastSendAt = now;
+      lastPointerPoint = point;
+      const path = storedPaths.length ? storedPaths[storedPaths.length - 1].points.slice() : [];
+      path.push([point.x, point.y]);
+      drawCurrentPreview(path);
+      wsSend({ type: 'move', x: point.x, y: point.y, speed: Number(speedSlider.value) });
+    }
+
+    canvas.addEventListener('pointerdown', (event) => {
+      if (currentTab !== 'live') {
+        return;
+      }
+      drawing = true;
+      canvas.setPointerCapture(event.pointerId);
+      const point = canvasPointFromEvent(event);
+      lastPointerPoint = point;
+      storedPaths.push({ points: [[point.x, point.y]], color: '#7d5f2c' });
+      drawCurrentPreview(storedPaths[storedPaths.length - 1].points);
+      wsSend({ type: 'move', x: point.x, y: point.y, speed: Number(speedSlider.value) });
+    });
+
+    canvas.addEventListener('pointermove', pointerMoveHandler);
+
+    canvas.addEventListener('pointerup', (event) => {
+      if (!drawing) {
+        return;
+      }
+      drawing = false;
+      const point = canvasPointFromEvent(event);
+      lastPointerPoint = point;
+      wsSend({ type: 'move', x: point.x, y: point.y, speed: Number(speedSlider.value) });
+      const current = storedPaths[storedPaths.length - 1];
+      if (current && (!current.points.length || current.points[current.points.length - 1][0] !== point.x || current.points[current.points.length - 1][1] !== point.y)) {
+        current.points.push([point.x, point.y]);
+      }
+      drawCurrentPreview(current ? current.points : []);
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      coords.textContent = 'x: -   y: -';
+    });
+
+    document.querySelectorAll('.tab').forEach((button) => {
+      button.addEventListener('click', () => applyMode(button.dataset.tab));
+    });
+
+    document.querySelectorAll('.behavior-card').forEach((card) => {
+      card.addEventListener('click', () => applyBehavior(card.dataset.behavior));
+    });
+
+    document.getElementById('clear-canvas').addEventListener('click', () => {
+      storedPaths.length = 0;
+      clearCanvas();
+    });
+
+    document.getElementById('add-to-sequence').addEventListener('click', addCurrentStepToSequence);
+    document.getElementById('demo-run').addEventListener('click', runDemo);
+    document.getElementById('demo-stop').addEventListener('click', stopSequence);
+    document.getElementById('sequence-clear').addEventListener('click', () => {
+      sequence.steps = [];
+      renderSequenceList();
+    });
+    document.getElementById('sequence-export').addEventListener('click', downloadSequence);
+    document.getElementById('sequence-import').addEventListener('click', () => sequenceFile.click());
+    document.getElementById('sequence-run').addEventListener('click', runSequence);
+    sequenceFile.addEventListener('change', () => {
+      if (sequenceFile.files && sequenceFile.files[0]) {
+        importSequence(sequenceFile.files[0]);
+      }
+      sequenceFile.value = '';
+    });
+
+    speedSlider.addEventListener('input', () => {
+      currentSpeed = Number(speedSlider.value);
+      speedValue.textContent = String(currentSpeed);
+    });
+
+    connect();
+    applyMode('live');
+    applyBehavior('gm');
+    renderSequenceList();
+    updatePlotterStatus('ready');
+    hideCameraFeed();
+  </script>
+</body>
+</html>
